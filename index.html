@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Return Trip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:840px;padding:clamp(20px,5vw,46px) max(18px,env(safe-area-inset-left),env(safe-area-inset-right)) 46px;background:#10111a;color:#f7f5ff;font:16px/1.5 system-ui;color-scheme:dark}
+h1{font-size:clamp(38px,7vw,60px);letter-spacing:-.06em;margin:8px 0;line-height:1.15}
+p{max-width:56ch;color:#c4c3d6;margin:12px 0 24px}
+header{color:var(--accent);font:bold 12px monospace;letter-spacing:.14em}
+section{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+article{flex:1;padding:18px;background:#1b1d2c;border-radius:18px;border:1px solid #323545}
+button,a{font:inherit;font-weight:700;display:inline-block;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;color:#10111a;background:var(--accent);text-decoration:none}
+button+button{color:white;background:#303247}
+small{color:#bdbed1}
+[hidden]{display:none!important}
+:root{--accent:#b5ff77}
+strong{display:block;font-size:clamp(24px,5vw,38px);letter-spacing:-.05em}
+table{width:100%;font:clamp(11px,2vw,15px) monospace;text-align:right;border-spacing:0}
+th,td{padding:10px 2px;border-bottom:1px solid #303247}
+th{color:var(--accent)}
+tr>*:first-child{text-align:left}
+</style>
+<header>01 / MOBILE DIAGNOSTICS</header>
+<h1>Return Trip</h1>
+<p>Mark the layout, switch to another app, then come back. Wait a second for the viewport to settle.</p>
+<section><article><small>Layout width</small><strong id="layout"></strong></article><article><small>Visible width</small><strong id="visible"></strong></article></section>
+<div id="delta" role="status"></div>
+<section><button id="mark">Mark layout</button><button id="save">Save trace</button></section>
+<table><thead><tr><th>Event</th><th>ms</th><th>Layout</th><th>Visible</th><th>Height</th></tr></thead><tbody></tbody></table>
+<p>Values are in CSS pixels. A width difference alone cannot tell you whether a bar is visible.</p>
+<script src="return-trip.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+let baseline = ReturnTrip.samples[0]
+function draw() {
+  const latest = ReturnTrip.samples.at(-1)
+  if (latest.event === 'mark') baseline = latest
+  for (const key of ['layout','visible']) $(key).textContent = latest[key] + ' px'
+  const diff = latest.layout - baseline.layout
+  $('delta').textContent = diff ? 'Layout width changed by ' + diff + ' px.' : 'Layout width matches the baseline.'
+  const body = document.querySelector('tbody')
+  body.replaceChildren()
+  for (const row of ReturnTrip.samples.slice(-12).reverse()) {
+    const tr = body.insertRow()
+    for (const key of ['event','ms','layout','visible','height']) tr.insertCell().textContent = row[key]
+  }
+}
+$('mark').onclick = ReturnTrip.mark
+$('save').onclick = () => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(ReturnTrip.samples,null,2)],{type:'application/json'}))
+  a.download = 'return-trip.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+addEventListener('returntrip',draw)
+draw()
+</script>
+</html>
