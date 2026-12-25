@@ -23,3 +23,5 @@ The last 80 events stay in memory until a reload: milliseconds, visibility, layo
 To try it on a computer, mark the layout, make the window narrower and wait for the `settled` row. Going from 951 to 867 px shows a change of -84 px. A trace is what the browser reports. It can't prove which pixels the screen painted.
 
 More tools for mobile web games: [dexedrne.github.io/tools](https://dexedrne.github.io/tools/#mobile)
+
+MIT, see [LICENSE](LICENSE).
